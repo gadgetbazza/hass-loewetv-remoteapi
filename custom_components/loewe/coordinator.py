@@ -183,6 +183,10 @@ class LoeweTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self._reachable:
                 _LOGGER.info("Loewe TV at %s is not responding; treating it as off", self.soap.host)
                 self._reachable = False
+            # Off as far as power-on detection goes: without this a TV that
+            # went from on to unreachable (rather than to standby) never read
+            # as off, so its next power-on kept the spent AV-name retries
+            self._was_on = False
             self._clear_now_playing()
             return {
                 "status": {"ha_state": MediaPlayerState.OFF},
